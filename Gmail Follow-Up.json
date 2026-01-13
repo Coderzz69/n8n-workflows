@@ -1,0 +1,476 @@
+{
+  "name": "Gmail Follow-Up",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -896,
+        -32
+      ],
+      "id": "641414bb-c347-4460-b511-1493763da3ac",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1-UqiouF5TLGOJrjt_E9rowG5hnsrQOb4o2y7GhnYqOM",
+          "mode": "list",
+          "cachedResultName": "Lead Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-UqiouF5TLGOJrjt_E9rowG5hnsrQOb4o2y7GhnYqOM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 123092881,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-UqiouF5TLGOJrjt_E9rowG5hnsrQOb4o2y7GhnYqOM/edit#gid=123092881"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -688,
+        -32
+      ],
+      "id": "ebe26cc0-0a49-4a1a-81ef-f5b65135dfaa",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "DgtzvCRI9hjkdeRC",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "thread",
+        "operation": "get",
+        "threadId": "={{ $json.ThreadID }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        192,
+        160
+      ],
+      "id": "5bef5fb4-f90e-48aa-b2a7-37689be72c5e",
+      "name": "Get a thread",
+      "webhookId": "bf6d52e1-9461-4a83-87dd-576afa9bcaae",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "83CZ7DIkajLZne9L",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -352,
+        -32
+      ],
+      "id": "73893c80-4d19-4108-a085-5bfd223cc270",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "jsCode": "const messages = items[0].json.messages || [];\n\nconst replied = messages.some(msg => {\n  const labels = (msg.labels || []).map(l => l.id);\n  const from = msg.From || '';\n\n  return labels.includes('INBOX') &&\n         !from.includes('snathkumarcoonani@gmail.com');\n});\n\nreturn [{\n  json: {\n    replied\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        160
+      ],
+      "id": "bde5167f-1aaa-4bf9-b916-b9ca86cedb20",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1-UqiouF5TLGOJrjt_E9rowG5hnsrQOb4o2y7GhnYqOM",
+          "mode": "list",
+          "cachedResultName": "Lead Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-UqiouF5TLGOJrjt_E9rowG5hnsrQOb4o2y7GhnYqOM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 123092881,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-UqiouF5TLGOJrjt_E9rowG5hnsrQOb4o2y7GhnYqOM/edit#gid=123092881"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ThreadID": "={{ $json.ThreadID }}",
+            "Replied": "YES"
+          },
+          "matchingColumns": [
+            "ThreadID"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Who is he?",
+              "displayName": "Who is he?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Send Status",
+              "displayName": "Send Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ThreadID",
+              "displayName": "ThreadID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Replied",
+              "displayName": "Replied",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        800,
+        16
+      ],
+      "id": "20842897-53d3-448a-bbfd-b36a152d4b00",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "DgtzvCRI9hjkdeRC",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6bcf047c-1aea-45fa-ad09-abe4a3f050ea",
+              "leftValue": "={{ $json.Replied }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -96,
+        80
+      ],
+      "id": "74c1a794-9c70-4d74-83dc-65edb74836ce",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=Your message to **{{ $json.Name }}** at **{{ $json.Email }}** has got a reply!!",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        992,
+        176
+      ],
+      "id": "4e8cde05-53ec-4318-a051-1c4c3f832001",
+      "name": "Discord",
+      "webhookId": "ff062546-d0f8-4c99-a1e2-ac570988fd53",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "URWokimludB1Gs7F",
+          "name": "Discord Webhook account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1-UqiouF5TLGOJrjt_E9rowG5hnsrQOb4o2y7GhnYqOM",
+          "mode": "list",
+          "cachedResultName": "Lead Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-UqiouF5TLGOJrjt_E9rowG5hnsrQOb4o2y7GhnYqOM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 123092881,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-UqiouF5TLGOJrjt_E9rowG5hnsrQOb4o2y7GhnYqOM/edit#gid=123092881"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "ThreadID",
+              "lookupValue": "={{ $('Loop Over Items').item.json.ThreadID }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        608,
+        160
+      ],
+      "id": "1141df7e-e4f1-42aa-9b39-dd7a9e0fbdc9",
+      "name": "Get row(s) in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "DgtzvCRI9hjkdeRC",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=Looped through all the rows in the dataset..!! I'll check after 6hrs.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        -112,
+        -80
+      ],
+      "id": "2209efca-94a0-4315-a483-90892978b476",
+      "name": "Discord1",
+      "webhookId": "ff062546-d0f8-4c99-a1e2-ac570988fd53",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "URWokimludB1Gs7F",
+          "name": "Discord Webhook account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Discord1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a thread": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get a thread",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "Discord": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "b93f6cea-c5fc-4efb-95c9-2cf6ce192b6c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d07799cc22892f01888bf984829c79d19457f8899c3688ee7eeb08880ad27634"
+  },
+  "id": "AhGqjmdSgrQhKZcw",
+  "tags": []
+}

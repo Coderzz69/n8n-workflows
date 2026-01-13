@@ -1,0 +1,598 @@
+{
+  "name": "Cold Email",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -816,
+        320
+      ],
+      "id": "f6beb6ec-7952-4151-b8a8-8e4a455519ed",
+      "name": "When clicking ‘Test workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1-UqiouF5TLGOJrjt_E9rowG5hnsrQOb4o2y7GhnYqOM",
+          "mode": "list",
+          "cachedResultName": "Lead Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-UqiouF5TLGOJrjt_E9rowG5hnsrQOb4o2y7GhnYqOM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 123092881,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-UqiouF5TLGOJrjt_E9rowG5hnsrQOb4o2y7GhnYqOM/edit#gid=123092881"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        -608,
+        320
+      ],
+      "id": "e845cbf2-0a88-453b-9421-e9cc07788461",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "DgtzvCRI9hjkdeRC",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fdc40194-662b-402b-b731-6405ce91259e",
+              "leftValue": "={{ $json[\"Send Status\"] }}",
+              "rightValue": "SENT",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -384,
+        320
+      ],
+      "id": "397828d8-1973-4575-bc52-f56bf50b242a",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -160,
+        304
+      ],
+      "id": "64eb909c-57a0-44a5-aced-5952e0b4ad8e",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.body }}",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          },
+          "senderName": "Sanath"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1184,
+        224
+      ],
+      "id": "4aaaba5f-22c5-4a43-a682-25d87341000b",
+      "name": "Gmail",
+      "webhookId": "3fbf6bf1-efca-44a5-8ed0-8e0fb1d4143f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "83CZ7DIkajLZne9L",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        1376,
+        144
+      ],
+      "id": "c561e376-56e0-4f0c-8c29-3c2b3e192123",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1-UqiouF5TLGOJrjt_E9rowG5hnsrQOb4o2y7GhnYqOM",
+          "mode": "list",
+          "cachedResultName": "Lead Sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-UqiouF5TLGOJrjt_E9rowG5hnsrQOb4o2y7GhnYqOM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 123092881,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-UqiouF5TLGOJrjt_E9rowG5hnsrQOb4o2y7GhnYqOM/edit#gid=123092881"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email": "={{ $json.Email }}",
+            "Send Status": "={{ $json.labelIds[0] }}",
+            "Time": "={{ new Date().toLocaleString(\"en-IN\", { timeZone: \"Asia/Kolkata\", hour12: false }) }}\n",
+            "ThreadID": "={{ $json.threadId }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Who is he?",
+              "displayName": "Who is he?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Send Status",
+              "displayName": "Send Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ThreadID",
+              "displayName": "ThreadID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        1600,
+        144
+      ],
+      "id": "7849ad0c-8e0c-4bd7-be6a-393b89283fad",
+      "name": "Google Sheets2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "DgtzvCRI9hjkdeRC",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 20
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1376,
+        400
+      ],
+      "id": "eb3373be-5f35-43f2-b0ca-9eeb09e0b472",
+      "name": "Wait",
+      "webhookId": "59d0e464-9eef-4147-9d07-e283193ed822"
+    },
+    {
+      "parameters": {
+        "content": "   ## Get Leads Data From Google Sheet",
+        "height": 320,
+        "width": 380
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -640,
+        208
+      ],
+      "typeVersion": 1,
+      "id": "3495df1a-87f8-4fae-8932-a5ca34d78c55",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Log The Status",
+        "height": 280,
+        "width": 300
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1504,
+        64
+      ],
+      "typeVersion": 1,
+      "id": "a3c5a050-bf21-4da6-8b43-276c3060ae19",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an expert cold email copywriter specializing in technical and developer-focused outreach.\n\nGenerate a concise, professional cold email with the following context:\n\nSender name: Sanath Coonani\n\nSender background: Student developer from the University of Hyderabad, focused on automation, backend engineering, and applied AI solutions\n\nRecipient name: {{$json[\"Name\"] || \"\"}}\n\nRecipient email: {{$json[\"Email\"]}}\n\nRecipient role/designation: {{$json[\"Who is he?\"]}}\n\nObjective:\nBriefly introduce my work/services around practical automation and AI-driven systems, and encourage a natural, low-pressure reply.\n\nTone & Style:\n\nFriendly, confident, and thoughtful\n\nNon-salesy and conversational\n\nTechnically credible without jargon overload\n\nConstraints:\n\nLength: 70–120 words\n\nPersonalize using the recipient’s name when available\n\nDo not use placeholder text like [Name]\n\nAvoid spam-trigger words or aggressive calls to action\n\nOutput format (must be exact):\n\n{\n \"subject\": \"...\",\n \"body\": \"HTML email body using <br> for line breaks\"\n}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.8,
+      "position": [
+        160,
+        0
+      ],
+      "id": "f6291472-e1a7-4510-8c43-984304631150",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        176,
+        176
+      ],
+      "id": "f6a54b9b-071e-43bb-b5cc-d101c9e59a51",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ANZm3bq7nz6Ujos4",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get raw LLM output\nlet raw = $input.first().json.text;\n\n// Defensive: ensure we actually have text\nif (!raw || typeof raw !== \"string\") {\n  throw new Error(\"No text output received from LLM\");\n}\n\n// 1. Remove markdown code fences if Gemini added them\nraw = raw\n  .replace(/```json/gi, \"\")\n  .replace(/```/g, \"\")\n  .trim();\n\n// 2. Extract only the JSON object\nconst match = raw.match(/\\{[\\s\\S]*\\}/);\n\nif (!match) {\n  throw new Error(\"No JSON object found in LLM output\");\n}\n\n// 3. Parse JSON safely\nlet data;\ntry {\n  data = JSON.parse(match[0]);\n} catch (err) {\n  throw new Error(\"Failed to parse JSON after cleanup\");\n}\n\n// 4. Hard validation (fail fast)\nif (\n  typeof data.subject !== \"string\" ||\n  typeof data.body !== \"string\"\n) {\n  throw new Error(\"Parsed JSON missing subject or body\");\n}\n\n// 5. Return clean fields for Gmail\nreturn [\n  {\n    json: {\n      subject: data.subject.trim(),\n      body: data.body.trim()\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        0
+      ],
+      "id": "1a527e00-0fe8-4c6e-9bcb-b854a99ded0a",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        768,
+        64
+      ],
+      "id": "ff64ca51-9344-4277-a37a-d109a71b4d40",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1MlwDTPSsd1CPqHGhLVL0zbGMdDnDfGhi",
+          "mode": "list",
+          "cachedResultName": "Sanath_new.pdf",
+          "cachedResultUrl": "https://drive.google.com/file/d/1MlwDTPSsd1CPqHGhLVL0zbGMdDnDfGhi/view?usp=drivesdk"
+        },
+        "options": {
+          "binaryPropertyName": "data"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        304,
+        416
+      ],
+      "id": "072c6a7c-1834-4f8a-ac11-96c1b7a9a3b4",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "d2QJbAKqbnc2BLFQ",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        784,
+        272
+      ],
+      "id": "af79522a-1149-4ec7-8c25-73307fbc0c98",
+      "name": "Merge2"
+    },
+    {
+      "parameters": {
+        "jsCode": "const textItem = items.find(i => i.json?.subject);\nconst fileItem = items.find(i => i.binary?.data);\n\nreturn [{\n  json: textItem.json,\n  binary: fileItem.binary\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        992,
+        272
+      ],
+      "id": "ec4fd3d9-68f2-43d0-b8dc-e567a0b958cd",
+      "name": "Code in JavaScript1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Test workflow’": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          },
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "253ba375-50eb-4336-a40d-80206197ec59",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d07799cc22892f01888bf984829c79d19457f8899c3688ee7eeb08880ad27634"
+  },
+  "id": "UPpwKEka8fTwEEvU",
+  "tags": []
+}
